@@ -54,7 +54,7 @@ tab_beam, tab_slab, tab_col, tab_foot, tab_img = st.tabs(
 # ----------------------------------------------------------------------
 with tab_beam:
     st.subheader("RC beam")
-    c1, c2 = st.columns(2)
+    c1 = c2 = st.container()
     span = c1.number_input("Span (m)", 0.5, 20.0, 6.0, step=0.25, key="b_span")
     support = c2.selectbox("Support", ["simple", "continuous", "cantilever"], key="b_sup")
     gk = c1.number_input("Dead load gk (kN/m)", 0.0, 500.0, 25.0, step=1.0, key="b_gk",
@@ -89,7 +89,7 @@ with tab_beam:
 with tab_slab:
     st.subheader("RC slab")
     kind = st.radio("Slab type", ["One-way", "Two-way"], horizontal=True, key="s_kind")
-    c1, c2 = st.columns(2)
+    c1 = c2 = st.container()
     if kind == "One-way":
         span_s = c1.number_input("Span (m)", 1.0, 8.0, 4.0, step=0.25, key="s_span")
         sup_s = c2.selectbox("Support", ["simple", "end_span", "interior_span",
@@ -140,7 +140,7 @@ with tab_slab:
 # ----------------------------------------------------------------------
 with tab_col:
     st.subheader("RC column")
-    c1, c2 = st.columns(2)
+    c1 = c2 = st.container()
     N = c1.number_input("Ultimate axial load N (kN)", 0.0, 20000.0, 1200.0, step=50.0,
                         key="c_N")
     bc = c2.number_input("Width b (mm)", 200, 1000, 300, step=25, key="c_b")
@@ -179,7 +179,7 @@ with tab_col:
 # ----------------------------------------------------------------------
 with tab_foot:
     st.subheader("Pad footing")
-    c1, c2 = st.columns(2)
+    c1 = c2 = st.container()
     Gk = c1.number_input("Dead load Gk (kN)", 0.0, 20000.0, 600.0, step=25.0, key="f_G")
     Qk = c2.number_input("Imposed load Qk (kN)", 0.0, 20000.0, 400.0, step=25.0, key="f_Q")
     cl = c1.number_input("Column size along L (mm)", 150, 1000, 300, step=25, key="f_cl")
@@ -211,5 +211,6 @@ with tab_foot:
 # ----------------------------------------------------------------------
 with tab_img:
     st.subheader("Read a diagram or plan")
-    st.info("Coming next: upload a beam sketch or plan, Claude reads spans, loads and "
-            "sizes, you confirm them, and the calculation modules do the rest.")
+    st.info("Not available yet. For now, send your sketch or plan to Claude in the "
+            "chat app. Claude reads the spans, loads and sizes, and tells you what to "
+            "enter in the tabs here.")
