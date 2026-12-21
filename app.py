@@ -10,6 +10,7 @@ Needs the four module files in the same folder:
 import io
 from contextlib import redirect_stdout
 
+import pandas as pd
 import streamlit as st
 
 import beam_design_bs8110 as beam
@@ -64,9 +65,25 @@ with tab_beam:
     b = c1.number_input("Width b (mm)", 150, 800, 300, step=25, key="b_b")
     h = c2.number_input("Overall depth h (mm)", 200, 1500, 500, step=25, key="b_h")
 
+    n_pts = c1.number_input("Number of point loads", 0, 5, 0, step=1, key="b_npts",
+                            help="Walls, columns or other concentrated loads on the beam. "
+                                 "Works for simple and cantilever beams.")
+    point_loads = []
+    for i in range(int(n_pts)):
+        st.markdown(f"**Point load {i + 1}**")
+        px = st.number_input("Position from left end or fixed support (m)", 0.0, 20.0,
+                             1.0, step=0.25, key=f"b_px{i}")
+        pg = st.number_input("Dead load Gk (kN)", 0.0, 5000.0, 0.0, step=5.0,
+                             key=f"b_pg{i}")
+        pq = st.number_input("Imposed load Qk (kN)", 0.0, 5000.0, 0.0, step=5.0,
+                             key=f"b_pq{i}")
+        point_loads.append((px, pg, pq))
+
     if st.button("Design beam", type="primary", key="b_go"):
         inputs = dict(span=span, gk=gk, qk=qk, b=b, h=h, cover=cover,
                       fcu=fcu, fy=fy, fyv=fyv, support=support)
+        if point_loads:
+            inputs["point_loads"] = point_loads
         r = beam.design_beam(**inputs)
         if "error" in r:
             st.error(r["error"])
@@ -81,6 +98,13 @@ with tab_beam:
             m1.metric("Moment (kNm)", f"{r['M']:.1f}")
             m2.metric("Shear (kN)", f"{r['V']:.1f}")
             m3.metric("Steel", f"{r['bars']['n']}T{r['bars']['dia']}")
+            if r.get("analysis"):
+                a = r["analysis"]
+                st.markdown("**Bending moment diagram (kNm)**")
+                st.line_chart(pd.DataFrame({"Moment (kNm)": a["M"]}, index=a["xs"]))
+                st.markdown("**Shear force diagram (kN)**")
+                st.line_chart(pd.DataFrame({"Shear (kN)": a["V"]}, index=a["xs"]))
+                st.caption("Horizontal axis: distance along the beam in metres.")
         st.code(capture(beam.print_report, r, inputs), language=None)
 
 # ----------------------------------------------------------------------
